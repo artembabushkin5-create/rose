@@ -1,0 +1,285 @@
+[27.12.2026 13:57] ꪉꪊꪉꪑꪋꪩꫀꪗ: <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя 🌹</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #17080f;
+    color: white;
+    font-family: monospace;
+}
+
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.title {
+    position: absolute;
+    top: 5%;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: #d9bfc9;
+    z-index: 2;
+}
+
+.code-window {
+    position: absolute;
+    bottom: 3%;
+    left: 4%;
+    width: 92%;
+    height: 190px;
+    background: rgba(12, 13, 19, 0.96);
+    border: 1px solid #35242c;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 0 25px #000;
+}
+
+.topbar {
+    height: 38px;
+    padding: 10px;
+    color: #aaa;
+    border-bottom: 1px solid #29232a;
+    font-size: 13px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+.red { background: #ff5555; }
+.yellow { background: #ffbd44; }
+.green { background: #44c767; }
+
+pre {
+    margin: 12px;
+    color: #c7b6c4;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre;
+    overflow: hidden;
+}
+
+.pink { color: #ed789e; }
+.blue { color: #85b9ed; }
+.orange { color: #e5a36c; }
+</style>
+</head>
+
+<body>
+
+<div class="title">для тебя:</div>
+
+<canvas id="rose"></canvas>
+
+<div class="code-window">
+    <div class="topbar">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        &nbsp; bloom.py — main()
+    </div>
+
+    <pre>
+<span class="pink">def</span> <span class="blue">bloom</span>(screen, t):
+    petals = create_rose(layers=7)
+    light = <span class="orange">glow</span>(color="red")
+
+    <span class="pink">for</span> petal <span class="pink">in</span> petals:
+        petal.rotate(t)
+        screen.draw(petal, light)
+
+    <span class="pink">return</span> "для тебя 🌹"
+
+<span class="blue">while</span> True:
+    bloom(screen, time)
+    screen.render()
+    </pre>
+</div>
+
+<script>
+const canvas = document.getElementById("rose");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+let rotation = 0;
+let particles = [];
+let stars = [];
+
+const chars = "0123456789abcdefアイウエオ";
+
+function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+// Создаём частицы лепестков
+function createRose() {
+    particles = [];
+
+    const layers = 8;
+
+    for (let layer = 0; layer < layers; layer++) {
+        const count = 250;
+        const radius = 35 + layer * 14;
+
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const r = Math.sqrt(Math.random());
+
+            // Форма лепестков
+            const petal = 1 + 0.25 *
+                Math.sin(angle * 5 + layer * 0.8);
+
+            const x = Math.cos(angle) * radius * r * petal;
+            const y = Math.sin(angle) * radius * r * petal * 0.8;
+
+            particles.push({
+                x,
+                y,
+                z: layer,
+                char: chars[Math.floor(Math.random() * chars.length)],
+                size: 3 + Math.random() * 2,
+                brightness: 0.3 + Math.random() * 0.7
+            });
+        }
+    }
+
+    // Внутренняя спираль розы
+    for (let i = 0; i < 450; i++) {
+        const angle = i * 0.13;
+        const radius = 2 + i * 0.09;
+
+        particles.push({
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            z: 9,
+            char: chars[Math.floor(Math.random() * chars.length)],
+            size: 3,
+            brightness: 0.8 + Math.random() * 0.2
+        });
+    }
+}
+
+createRose();
+
+// Фоновые частицы
+function createStars() {
+    stars = [];
+[27.12.2026 13:57] ꪉꪊꪉꪑꪋꪩꫀꪗ: for (let i = 0; i < 35; i++) {
+        stars.push({
+            x: Math.random(),
+            y: Math.random(),
+            size: 1 + Math.random() * 3,
+            speed: 0.2 + Math.random() * 0.6
+        });
+    }
+}
+
+createStars();
+
+function draw() {
+    ctx.fillStyle = "rgba(23, 8, 15, 0.22)";
+    ctx.fillRect(0, 0, W, H);
+
+    // Центр розы
+    const cx = W / 2;
+    const cy = H * 0.39;
+
+    rotation += 0.004;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Плавное вращение и объём
+    const perspective = Math.cos(rotation);
+    const scaleY = 0.82 + Math.abs(perspective) * 0.18;
+
+    ctx.scale(1, scaleY);
+    ctx.rotate(rotation * 0.25);
+
+    // Свечение
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = "#ff174f";
+
+    // Сортировка по глубине
+    const sorted = [...particles].sort(
+        (a, b) => a.z - b.z
+    );
+
+    for (const p of sorted) {
+        const depth = Math.sin(rotation + p.z * 0.3);
+
+        const x = p.x * (1 + depth * 0.08);
+        const y = p.y * (1 + depth * 0.08);
+
+        const color = p.brightness > 0.75
+            ? "#ffd4e0"
+            : "#ff315c";
+
+        ctx.globalAlpha = p.brightness *
+            (0.65 + Math.abs(depth) * 0.35);
+
+        ctx.fillStyle = color;
+        ctx.font = ${p.size}px monospace;
+
+        ctx.fillText(p.char, x, y);
+    }
+
+    ctx.restore();
+
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+
+    // Плавающие светящиеся частицы
+    for (const s of stars) {
+        s.y -= s.speed * 0.0005;
+
+        if (s.y < 0) {
+            s.y = 1;
+            s.x = Math.random();
+        }
+
+        const x = s.x * W;
+        const y = s.y * H;
+
+        ctx.beginPath();
+        ctx.arc(x, y, s.size, 0, Math.PI * 2);
+
+        ctx.fillStyle = "#ff5278";
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ff174f";
+        ctx.fill();
+    }
+
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+
+</body>
+</html>
